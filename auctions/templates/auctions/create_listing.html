@@ -1,0 +1,31 @@
+{% extends "auctions/layout.html" %}
+{% block body %}
+<h1>Create a New Listing</h1>
+<form action="{% url 'create_listing' %}" method="post">
+    {% csrf_token %}
+    <div>
+          Title:    <input type="text" name="title" placeholder="Title">
+    </div>
+
+    <div>
+          Description:  <textarea name="description" placeholder="Description"></textarea>
+    </div>
+
+    <div>
+          starting bid: <input type="number" name="starting_bid" placeholder="Starting Bid">
+    </div>
+
+    <div>
+          Image:    <input type="text" name="image_url" placeholder="Image URL">
+    </div>
+
+
+    <div>
+          Category: <input type="text" name="category" placeholder="Category">
+    </div>
+
+    <div>
+        <input type="submit" value="Submit">
+    </div>
+</form>
+{% endblock %}

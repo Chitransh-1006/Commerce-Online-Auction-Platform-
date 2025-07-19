@@ -1,0 +1,84 @@
+{% extends "auctions/layout.html" %}
+{% block body %}
+    <h1>{{listing.title}}</h1>
+    {% if listing.image_url %}
+    <p><img src="{{listing.image_url}}" alt="Image" width="200"></p>
+    {% endif %}
+    <p>Category:  {{listing.category}}</p>
+    <p>Description:  {{listing.description}}</p>
+    <p>Starting Bid: {{listing.starting_bid}}</p>
+    <h2>Bid</h2>
+    {% if user.is_authenticated %}
+    {% if listing in user.watchlist.all %}
+    <a href="{% url 'remove_watchlist' listing.id %}">Remove from watchlist</a>
+    {% else %}
+    <a href="{% url 'add_watchlist' listing.id %}">Add to watchlist</a>
+    {% endif %}
+    {% endif %}
+    <p>
+        Current Price:
+        {% with listing.bids.all|dictsortreversed:"price"|first as top_bid %}
+        {% if top_bid %}
+        {{ top_bid.price }}
+        {% else %}
+        {{ listing.starting_bid }}
+        {% endif %}
+        {% endwith %}
+    </p>
+
+
+    {% if user.is_authenticated %}
+    <form action="{% url 'place_bid' listing.id %}" method="post">
+        {% csrf_token %}
+        <input type="number" step="0.01" name="bid" placeholder="amount">
+        <input type="submit" value="Place bid" >
+    </form>
+    {% else %}
+    <p><a href="{% url 'login' %}">Login to place a bid</a></p>
+    {% endif %}
+
+
+
+    {% if user.is_authenticated %}
+    <form action="{% url 'view_comment' listing.id %}" method="post">
+        {% csrf_token %}
+        <textarea name="comment" placeholder="Write your comment" rows="4" cols="40"></textarea>
+        <input type="submit" value="Post comment">
+    </form>
+    {% else %}
+    <p><a href="{% url 'login' %}">Login to post a comment</a></p>
+    {% endif %}
+
+
+    <h2>comment</h2>
+    {% if listing.comments.all %}
+    {% for comment in listing.comments.all %}
+    <div>{{comment.person.username}} on {{comment.time|date:"F d, Y H:i"}}: <p>{{comment.comment}}</p></div>
+    {% endfor %}
+    {% else %}
+    <p>No comments</p>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    {% if not listing.is_active %}
+    <h2>This auction is closed</h2>
+    {% if listing.winner %}
+    <p>Winner:    {{listing.winner.username}}</p>
+    {% if user == listing.winner %}
+    <p>{{message}}</p>
+    {% endif %}
+    {% else %}
+    <p>NO,winner for this auction</p>
+    {% endif %}
+    {% else %}
+    {% if user == listing.owner %}
+    <form action="{% url 'close_auction' listing.id %}" method="post">
+        {% csrf_token %}
+        <input type="submit" value="Close auction">
+    </form>
+    {% endif %}
+    {% endif %}
+    {% else %}
+    <p><a href="{% url 'login'%}">Login to see result</a></p>
+    {% endif %}
+{% endblock %}

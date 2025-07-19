@@ -1,0 +1,23 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    <h2>Active Listings</h2>
+    {% for listing in listings %}
+    <div style = "border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 8px;">
+        {% if listing.image_url %}
+        <div style="margin-right: 20px;">
+            <img src="{{listing.image_url}}" alt="Image" width="200" style="border-radius: 4px;">
+        </div>
+        {% endif %}
+        <div>
+            <h3><a href="{% url 'listing' listing.id %}">{{ listing.title }}</a></h3>
+            <p>Category:  {{listing.category}}</p>
+            <p>Description:  {{listing.description}}</p>
+            <p>Starting Bid: {{listing.starting_bid}}</p>
+            <p>Created: {{listing.created_at}}</p>
+        </div> 
+    </div>
+        {% empty %}
+        <p>No listings found.</p>
+        {% endfor %}
+{% endblock %}
